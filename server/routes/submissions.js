@@ -7,7 +7,7 @@ const express = require('express');
 const multer = require('multer');
 
 const { validateSubmission } = require('../lib/validate');
-const { generateReferenceNumber, submissionDir, saveSubmission, removeSubmission } = require('../lib/storage');
+const { generateReferenceNumber, uploadsDir, saveSubmission, removeUploads } = require('../lib/storage');
 
 const router = express.Router();
 
@@ -26,7 +26,7 @@ function sanitizeFilename(name) {
 const storage = multer.diskStorage({
   destination(req, file, cb) {
     try {
-      const dir = path.join(submissionDir(req.referenceNumber), 'uploads');
+      const dir = uploadsDir(req.referenceNumber);
       fs.mkdirSync(dir, { recursive: true });
       cb(null, dir);
     } catch (err) {
@@ -63,7 +63,7 @@ router.post('/', (req, res) => {
 
   upload(req, res, (err) => {
     if (err) {
-      removeSubmission(req.referenceNumber);
+      removeUploads(req.referenceNumber);
       return res.status(400).json({ error: err.message });
     }
 
@@ -72,7 +72,7 @@ router.post('/', (req, res) => {
 
     const problems = validateSubmission(fields, files);
     if (problems.length) {
-      removeSubmission(req.referenceNumber);
+      removeUploads(req.referenceNumber);
       return res.status(422).json({ error: 'Validation failed', problems });
     }
 
@@ -82,7 +82,7 @@ router.post('/', (req, res) => {
       declarations = JSON.parse(fields.declarations || '[]');
       collaborators = JSON.parse(fields.collaborators || '{}');
     } catch {
-      removeSubmission(req.referenceNumber);
+      removeUploads(req.referenceNumber);
       return res.status(400).json({ error: 'Malformed declarations/collaborators payload.' });
     }
 
@@ -108,7 +108,20 @@ router.post('/', (req, res) => {
     delete record.fields.declarations;
     delete record.fields.collaborators;
 
-    saveSubmission(req.referenceNumber, record);
+    try {
+      saveSubmission(req.referenceNumber, record);
+    } catch (dbErr) {
+      removeUploads(req.referenceNumber);
+      // Extremely unlikely (random 32-bit token collision) — ask the client to retry rather
+      // than attempting a complex in-place file move to a freshly generated reference number.
+      if (dbErr.code === 'SQLITE_CONSTRAINT_UNIQUE' || dbErr.code === 'SQLITE_CONSTRAINT_PRIMARYKEY') {
+        return res.status(409).json({ error: 'Reference number collision, please resubmit.' });
+      }
+      // This callback runs asynchronously (invoked by multer once the upload stream finishes),
+      // so a throw here would not reach Express's error middleware — it must be handled inline.
+      console.error(dbErr);
+      return res.status(500).json({ error: 'Internal server error' });
+    }
 
     res.status(201).json({ referenceNumber: req.referenceNumber, submittedAt: record.submittedAt });
   });
