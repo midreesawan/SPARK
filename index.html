@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Concept Form | Prime Minister's SPARK Program &mdash; Ignite</title>
+<meta name="description" content="Prime Minister's SPARK Program &ndash; Project Concept submission form, National Technology Fund (Ignite).">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- Top utility bar -->
+<div class="utility-bar">
+  <div class="container utility-bar__inner">
+    <span>Ministry of IT &amp; Telecommunication, Government of Pakistan</span>
+    <span class="utility-bar__contact">spark@ignite.org.pk&nbsp;&nbsp;|&nbsp;&nbsp;+92&nbsp;51&nbsp;9207200</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="site-header" id="top">
+  <div class="container site-header__inner">
+    <a class="brand" href="#top" aria-label="Ignite National Technology Fund home">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="brand__logo">
+    </a>
+    <div class="site-header__title">
+      <span class="eyebrow">Prime Minister&rsquo;s</span>
+      <h1>SPARK Program</h1>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="sectionNav" aria-label="Toggle section navigation">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- Section quick-nav -->
+<nav class="section-nav" id="sectionNav" aria-label="Form sections">
+  <div class="container section-nav__inner">
+    <ol>
+      <li><a href="#section-info" class="active" data-step="1">Information</a></li>
+      <li><a href="#section-description" data-step="2">Project Description</a></li>
+      <li><a href="#section-collaborators" data-step="3">Collaborators</a></li>
+      <li><a href="#section-cv" data-step="4">Curriculum Vitae</a></li>
+      <li><a href="#section-declaration" data-step="5">Declaration</a></li>
+      <li><a href="#section-submit" data-step="6">Review &amp; Submit</a></li>
+    </ol>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="hero__kicker">Project Concept Note</p>
+    <h2>Submit your PROJECT CONCEPT for the SPARK Program</h2>
+    <p class="hero__lede">Complete all sections below to submit your project concept to Ignite &ndash; National
+      Technology Fund. Fields marked <span class="req">*</span> are required. Your progress is saved automatically
+      on this device as you work.</p>
+    <div class="hero__meta">
+      <div class="hero__meta-item"><strong>Draft status</strong><span id="draftStatus">No draft saved yet</span></div>
+      <div class="hero__meta-item"><strong>Reference No.</strong><span id="refNumber">Assigned on submission</span></div>
+    </div>
+  </div>
+</section>
+
+<main class="container form-shell">
+<form id="sparkForm" novalidate>
+
+  <!-- ============================================================ -->
+  <!-- I. INFORMATION -->
+  <!-- ============================================================ -->
+  <section class="form-section" id="section-info">
+    <header class="form-section__header">
+      <span class="form-section__num">I</span>
+      <div>
+        <h2>Information</h2>
+        <p>Core details about the proposed project, applicant organization and Principal Investigator.</p>
+      </div>
+    </header>
+
+    <div class="field-grid">
+      <div class="field field--full">
+        <label for="projectTitle">Project Title <span class="req">*</span></label>
+        <input type="text" id="projectTitle" name="projectTitle" required autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="duration">Duration <span class="req">*</span></label>
+        <input type="text" id="duration" name="duration" placeholder="e.g. 18 months" required>
+      </div>
+
+      <div class="field">
+        <label for="budget">Budget Required (PKR) <span class="req">*</span></label>
+        <input type="number" id="budget" name="budget" min="0" step="1" inputmode="numeric" placeholder="e.g. 5000000" required>
+      </div>
+
+      <div class="field field--full">
+        <label for="orgName">Organization Name <span class="req">*</span></label>
+        <input type="text" id="orgName" name="orgName" required>
+      </div>
+
+      <div class="field field--full">
+        <label for="orgAddress">Organization Address <span class="req">*</span></label>
+        <textarea id="orgAddress" name="orgAddress" rows="2" required></textarea>
+      </div>
+    </div>
+
+    <h3 class="subhead">Principal Investigator (PI) Information</h3>
+    <div class="field-grid">
+      <div class="field">
+        <label for="piName">Name <span class="req">*</span></label>
+        <input type="text" id="piName" name="piName" required>
+      </div>
+      <div class="field">
+        <label for="piPosition">Position/Title <span class="req">*</span></label>
+        <input type="text" id="piPosition" name="piPosition" required>
+      </div>
+      <div class="field">
+        <label for="piDept">Department <span class="req">*</span></label>
+        <input type="text" id="piDept" name="piDept" required>
+      </div>
+      <div class="field">
+        <label for="piTel">Tel. # (Office/Mobile) <span class="req">*</span></label>
+        <input type="tel" id="piTel" name="piTel" required>
+      </div>
+      <div class="field">
+        <label for="piEmail">Email <span class="req">*</span></label>
+        <input type="email" id="piEmail" name="piEmail" required>
+      </div>
+      <div class="field">
+        <label for="piCnic">CNIC/Passport No. <span class="req">*</span></label>
+        <input type="text" id="piCnic" name="piCnic" placeholder="XXXXX-XXXXXXX-X" required>
+      </div>
+    </div>
+
+    <div class="field field--full">
+      <label for="thematicAreas">Name the Thematic Area(s) <span class="req">*</span></label>
+      <textarea id="thematicAreas" name="thematicAreas" rows="2" required placeholder="List the thematic area(s) this project addresses"></textarea>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- II. PROJECT DESCRIPTION -->
+  <!-- ============================================================ -->
+  <section class="form-section" id="section-description">
+    <header class="form-section__header">
+      <span class="form-section__num">II</span>
+      <div>
+        <h2>Project Description</h2>
+        <p>Describe the challenge, your approach, and expected impact. Each field has a maximum word count.</p>
+      </div>
+    </header>
+
+    <div class="field field--full word-limited" data-max-words="250">
+      <label for="targetedChallenge">Targeted Challenge <span class="req">*</span></label>
+      <p class="field__hint">What is the targeted challenge to be addressed scientifically? (Not more than 250 words)</p>
+      <textarea id="targetedChallenge" name="targetedChallenge" rows="5" required></textarea>
+      <p class="word-count"><span class="count">0</span> / 250 words</p>
+    </div>
+
+    <div class="field field--full word-limited" data-max-words="750">
+      <label for="stateOfArt">Review of State of the Art <span class="req">*</span></label>
+      <p class="field__hint">What are the major approaches used to address the challenge? Explain how various sets of activities are combined to solve the problem? (Not more than 750 words)</p>
+      <textarea id="stateOfArt" name="stateOfArt" rows="7" required></textarea>
+      <p class="word-count"><span class="count">0</span> / 750 words</p>
+    </div>
+
+    <div class="field field--full word-limited" data-max-words="250">
+      <label for="competencies">Major Competencies <span class="req">*</span></label>
+      <p class="field__hint">How do you consider yourself to be the best one to solve the mentioned challenge? (Not more than 250 words)</p>
+      <textarea id="competencies" name="competencies" rows="5" required></textarea>
+      <p class="word-count"><span class="count">0</span> / 250 words</p>
+    </div>
+
+    <div class="field field--full word-limited" data-max-words="500">
+      <label for="teamsProfile">Teams Profile <span class="req">*</span></label>
+      <p class="field__hint">Please give a summary of the relevant research experience utilized in the domain that has a societal impact. (Max 500 Words)</p>
+      <textarea id="teamsProfile" name="teamsProfile" rows="6" required></textarea>
+      <p class="word-count"><span class="count">0</span> / 500 words</p>
+    </div>
+
+    <div class="field field--full word-limited" data-max-words="300">
+      <label for="socioeconomicImpact">Socioeconomic Impact <span class="req">*</span></label>
+      <p class="field__hint">If the challenge is successfully answered, please offer a detailed summary of how the socio-economic/national impact will be realized in the next 2-3 years (Max 300 Words)</p>
+      <textarea id="socioeconomicImpact" name="socioeconomicImpact" rows="5" required></textarea>
+      <p class="word-count"><span class="count">0</span> / 300 words</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- III. ACADEMIC & INDUSTRIAL COLLABORATORS INFORMATION -->
+  <!-- ============================================================ -->
+  <section class="form-section" id="section-collaborators">
+    <header class="form-section__header">
+      <span class="form-section__num">III</span>
+      <div>
+        <h2>Academic &amp; Industrial Collaborators Information</h2>
+        <p>List all primary collaborators such as the principal investigator, researchers, and industry stakeholders
+          who will be a part of the proposed project. There is a need to notify them before the submission of the
+          Project Concept note.</p>
+      </div>
+    </header>
+
+    <div class="collaborator-group" data-category="academic-national">
+      <div class="collaborator-group__head">
+        <h3>Academic Collaborators (National Level)</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-add-collaborator="academic-national">+ Add Collaborator</button>
+      </div>
+      <div class="collaborator-rows" id="rows-academic-national"></div>
+      <p class="empty-hint" data-empty-for="academic-national">No collaborators added yet.</p>
+    </div>
+
+    <div class="collaborator-group" data-category="academic-intl">
+      <div class="collaborator-group__head">
+        <h3>Academic Collaborators (International Level)</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-add-collaborator="academic-intl">+ Add Collaborator</button>
+      </div>
+      <div class="collaborator-rows" id="rows-academic-intl"></div>
+      <p class="empty-hint" data-empty-for="academic-intl">No collaborators added yet.</p>
+    </div>
+
+    <div class="collaborator-group" data-category="industrial-national">
+      <div class="collaborator-group__head">
+        <h3>Industrial Collaborators (National Level)</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-add-collaborator="industrial-national">+ Add Collaborator</button>
+      </div>
+      <div class="collaborator-rows" id="rows-industrial-national"></div>
+      <p class="empty-hint" data-empty-for="industrial-national">No collaborators added yet.</p>
+    </div>
+
+    <div class="collaborator-group" data-category="industrial-intl">
+      <div class="collaborator-group__head">
+        <h3>Industrial Collaborators (International Level)</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-add-collaborator="industrial-intl">+ Add Collaborator</button>
+      </div>
+      <div class="collaborator-rows" id="rows-industrial-intl"></div>
+      <p class="empty-hint" data-empty-for="industrial-intl">No collaborators added yet.</p>
+    </div>
+
+    <div class="collaborator-group" data-category="consultancy">
+      <div class="collaborator-group__head">
+        <h3>Individual Consultancy (National/International Level)</h3>
+        <button type="button" class="btn btn--outline btn--sm" data-add-collaborator="consultancy">+ Add Consultant</button>
+      </div>
+      <div class="collaborator-rows" id="rows-consultancy"></div>
+      <p class="empty-hint" data-empty-for="consultancy">No consultants added yet.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- IV. CURRICULUM VITAE -->
+  <!-- ============================================================ -->
+  <section class="form-section" id="section-cv">
+    <header class="form-section__header">
+      <span class="form-section__num">IV</span>
+      <div>
+        <h2>Curriculum Vitae</h2>
+        <p>Updated CVs are requested from the collaborators that contain the following details (not more than 2 pages):</p>
+      </div>
+    </header>
+
+    <ul class="checklist-static">
+      <li>Full name and Position/Title</li>
+      <li>Complete address of the Organization</li>
+      <li>Relevant Professional Training/Certifications</li>
+      <li>List of Experiences in chronological order</li>
+      <li>Recent relevant up to 5 publications in Harvard style</li>
+      <li>Previous projects won (title, duration, amount, and status only)</li>
+      <li>Previous collaborations (title, duration, amount, and status only)</li>
+    </ul>
+
+    <div class="field field--full">
+      <label for="cvUpload">Upload CVs <span class="req">*</span></label>
+      <p class="field__hint">PDF or Word documents, max 2 pages each, up to 10&nbsp;MB per file.</p>
+      <div class="dropzone" id="cvDropzone" tabindex="0" role="button" aria-describedby="cvUploadHelp">
+        <input type="file" id="cvUpload" name="cvUpload" multiple accept=".pdf,.doc,.docx" hidden>
+        <p class="dropzone__label"><strong>Click to browse</strong> or drag &amp; drop CV files here</p>
+        <span id="cvUploadHelp" class="sr-only">Accepted formats: PDF, DOC, DOCX</span>
+      </div>
+      <ul class="file-list" id="cvFileList" aria-live="polite"></ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- DECLARATION CERTIFICATE -->
+  <!-- ============================================================ -->
+  <section class="form-section" id="section-declaration">
+    <header class="form-section__header">
+      <span class="form-section__num">&check;</span>
+      <div>
+        <h2>Declaration Certificate</h2>
+        <p>By submitting this form, the Principal Investigator and Organization confirm and agree to each of the
+          following. All items must be acknowledged to submit.</p>
+      </div>
+    </header>
+
+    <ol class="declaration-list" id="declarationList">
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="a" required>
+          <span>PI must be a full-time employee of the Organization or if is hired on contract, same is not less than project life/duration.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="b" required>
+          <span>The organization will spare the project team members from any other responsibilities against their time committed on the proposed project.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="c" required>
+          <span>Required supplies and equipment for the proposed project is/are not available in the Organization.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="d" required>
+          <span>It is mandatory that any part or whole submission has not been sent/submitted to any other funding agency.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="e" required>
+          <span>The proposed project is genuinely novel and that there is no plagiarized material including self-plagiarism.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="f" required>
+          <span>PI has never been blacklisted by Ignite/HEC/other relevant body.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="g" required>
+          <span>The decision of the Ignite will be considered and will not be challenged in a court of law.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="h" required>
+          <span>In case the projects gets approved, it is the responsibility of the organization to provide all necessary support for smooth execution of the project including land, building, space, laboratories, machinery, equipment, transport, amenities like utilities and other services.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="i" required>
+          <span>The Organization will get clearance from Ignite (Project Completion Certificate / Project Clearance Certificate (PCC)) in order to relieve the PI, for any reason e.g. for postdoc leave/EOL/study leave/termination of job etc, if the proposed project is awarded by Ignite.</span>
+        </label>
+      </li>
+      <li>
+        <label>
+          <input type="checkbox" name="declaration" value="j" required>
+          <span>The Organization will not replace the PI of the proposed project without getting prior permission from Ignite in writing.</span>
+        </label>
+      </li>
+    </ol>
+
+    <div class="signature-grid">
+      <div class="signature-block">
+        <h3 class="subhead">Signature of PI</h3>
+        <div class="field">
+          <label for="piSigName">Name <span class="req">*</span></label>
+          <input type="text" id="piSigName" name="piSigName" required>
+        </div>
+        <div class="field">
+          <label for="piSigDesignation">Designation <span class="req">*</span></label>
+          <input type="text" id="piSigDesignation" name="piSigDesignation" required>
+        </div>
+        <div class="field">
+          <label for="piSigDept">Department <span class="req">*</span></label>
+          <input type="text" id="piSigDept" name="piSigDept" required>
+        </div>
+        <div class="field">
+          <label for="piSigOrg">Organization <span class="req">*</span></label>
+          <input type="text" id="piSigOrg" name="piSigOrg" required>
+        </div>
+        <div class="field">
+          <label for="piTypedSignature">Typed Signature (in lieu of wet signature) <span class="req">*</span></label>
+          <input type="text" id="piTypedSignature" name="piTypedSignature" placeholder="Type your full name to sign" required>
+        </div>
+      </div>
+
+      <div class="signature-block">
+        <h3 class="subhead">Signature with Stamp of the Head of Organization</h3>
+        <p class="field__hint">Vice-Chancellor / Principal / Rector / Director / CEO / MD</p>
+        <div class="field">
+          <label for="headSigName">Name <span class="req">*</span></label>
+          <input type="text" id="headSigName" name="headSigName" required>
+        </div>
+        <div class="field">
+          <label for="headSigOrg">Organization <span class="req">*</span></label>
+          <input type="text" id="headSigOrg" name="headSigOrg" required>
+        </div>
+        <div class="field">
+          <label for="headStampUpload">Scanned Signature/Stamp (image or PDF) <span class="req">*</span></label>
+          <input type="file" id="headStampUpload" name="headStampUpload" accept=".pdf,.png,.jpg,.jpeg" required>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- REVIEW & SUBMIT -->
+  <!-- ============================================================ -->
+  <section class="form-section form-section--submit" id="section-submit">
+    <header class="form-section__header">
+      <span class="form-section__num">&rarr;</span>
+      <div>
+        <h2>Review &amp; Submit</h2>
+        <p>Save your progress at any time, or submit once every section is complete.</p>
+      </div>
+    </header>
+
+    <div id="formAlerts" class="form-alerts" aria-live="polite"></div>
+
+    <div class="submit-actions">
+      <button type="button" class="btn btn--ghost" id="saveDraftBtn">Save Draft</button>
+      <button type="button" class="btn btn--ghost" id="clearDraftBtn">Clear Draft</button>
+      <button type="submit" class="btn btn--primary" id="submitBtn">Submit Project Concept</button>
+    </div>
+  </section>
+
+</form>
+</main>
+
+<!-- Success dialog -->
+<div class="modal-overlay" id="successOverlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+    <h2 id="successTitle">Project Concept Submitted</h2>
+    <p>Your submission has been recorded on this device with the reference number below. Keep a copy for your
+      records &mdash; download the summary or print it as a PDF.</p>
+    <p class="modal__ref">Reference No. <strong id="modalRefNumber"></strong></p>
+    <div class="modal__actions">
+      <button type="button" class="btn btn--outline" id="downloadSummaryBtn">Download Summary (JSON)</button>
+      <button type="button" class="btn btn--outline" id="printSummaryBtn">Print / Save as PDF</button>
+      <button type="button" class="btn btn--primary" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Collaborator row template -->
+<template id="collaboratorRowTemplate">
+  <div class="collaborator-row">
+    <button type="button" class="collaborator-row__remove" aria-label="Remove collaborator">&times;</button>
+    <div class="field-grid field-grid--compact">
+      <div class="field">
+        <label>Name <span class="req">*</span></label>
+        <input type="text" data-field="name" required>
+      </div>
+      <div class="field">
+        <label>Highest Degree Obtained <span class="req">*</span></label>
+        <input type="text" data-field="degree" required>
+      </div>
+      <div class="field">
+        <label>Position/Title <span class="req">*</span></label>
+        <input type="text" data-field="position" required>
+      </div>
+      <div class="field">
+        <label>Department</label>
+        <input type="text" data-field="department">
+      </div>
+      <div class="field">
+        <label>Gender <span class="req">*</span></label>
+        <select data-field="gender" required>
+          <option value="" disabled selected>Select</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Organization <span class="req">*</span></label>
+        <input type="text" data-field="organization" required>
+      </div>
+      <div class="field" data-field-group="citizenship" hidden>
+        <label>Citizenship</label>
+        <input type="text" data-field="citizenship">
+      </div>
+      <div class="field" data-field-group="country" hidden>
+        <label>Country</label>
+        <input type="text" data-field="country">
+      </div>
+      <div class="field">
+        <label>Mobile/Tel No. <span class="req">*</span></label>
+        <input type="tel" data-field="phone" required>
+      </div>
+      <div class="field">
+        <label>Email <span class="req">*</span></label>
+        <input type="email" data-field="email" required>
+      </div>
+      <div class="field field--full">
+        <label>Details of Expertise</label>
+        <textarea rows="2" data-field="expertise"></textarea>
+      </div>
+    </div>
+  </div>
+</template>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="site-footer__logo">
+      <p>Prime Minister&rsquo;s SPARK Program is administered by Ignite &ndash; National Technology Fund, an
+        attached department of the Ministry of IT &amp; Telecommunication, Government of Pakistan.</p>
+    </div>
+    <div class="site-footer__contact">
+      <h3>Contact</h3>
+      <p>spark@ignite.org.pk</p>
+      <p>+92&nbsp;51&nbsp;9207200</p>
+      <p>Ignite House, Sector H-9/4, Islamabad, Pakistan</p>
+    </div>
+  </div>
+  <div class="site-footer__bar">
+    <div class="container">&copy; <span id="year"></span> Ignite &ndash; National Technology Fund. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>
