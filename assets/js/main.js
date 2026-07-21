@@ -316,19 +316,35 @@
     return problems;
   }
 
-  function generateReferenceNumber() {
-    const now = new Date();
-    const y = now.getFullYear();
-    const rand = Math.floor(1000 + Math.random() * 9000);
-    return `SPARK-${y}-${rand}`;
+  const API_SUBMIT_URL = '/api/submissions';
+
+  function buildSubmissionFormData() {
+    const data = serializeForm();
+    const fd = new FormData();
+
+    Object.entries(data).forEach(([key, value]) => {
+      if (key === 'declarations' || key === 'collaborators' || key === 'cvFileNames') return;
+      fd.append(key, value ?? '');
+    });
+
+    fd.append('declarations', JSON.stringify(data.declarations));
+    fd.append('collaborators', JSON.stringify(data.collaborators));
+
+    cvFiles.forEach((file) => fd.append('cvFiles', file, file.name));
+
+    const headStampFile = document.getElementById('headStampUpload').files[0];
+    if (headStampFile) fd.append('headStamp', headStampFile);
+
+    return { fd, data };
   }
 
   const successOverlay = document.getElementById('successOverlay');
   const modalRefNumber = document.getElementById('modalRefNumber');
   const refNumberEl = document.getElementById('refNumber');
+  const submitBtn = document.getElementById('submitBtn');
   let lastSubmission = null;
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const problems = validateForm();
 
@@ -338,20 +354,41 @@
       return;
     }
 
-    const refNumber = generateReferenceNumber();
-    const submission = {
-      referenceNumber: refNumber,
-      submittedAt: new Date().toISOString(),
-      ...serializeForm(),
-    };
-    lastSubmission = submission;
+    const { fd, data } = buildSubmissionFormData();
 
-    refNumberEl.textContent = refNumber;
-    modalRefNumber.textContent = refNumber;
-    successOverlay.hidden = false;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting…';
     alertsEl.innerHTML = '';
 
-    localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: submission, submitted: true }));
+    try {
+      const response = await fetch(API_SUBMIT_URL, { method: 'POST', body: fd });
+      const payload = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const serverProblems = (payload.problems || [payload.error || 'Submission failed. Please try again.']).map(
+          (p) => ({ label: p, href: '#section-submit' })
+        );
+        showAlert('error', 'The server rejected this submission:', serverProblems);
+        alertsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      lastSubmission = { referenceNumber: payload.referenceNumber, submittedAt: payload.submittedAt, ...data };
+
+      refNumberEl.textContent = payload.referenceNumber;
+      modalRefNumber.textContent = payload.referenceNumber;
+      successOverlay.hidden = false;
+
+      clearTimeout(autosaveTimer);
+      localStorage.removeItem(DRAFT_KEY);
+      draftStatusEl.textContent = 'Submitted — draft cleared';
+    } catch (err) {
+      showAlert('error', 'Could not reach the server. Check your connection and try again.');
+      alertsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit Project Concept';
+    }
   });
 
   document.getElementById('closeModalBtn').addEventListener('click', () => {
