@@ -8,6 +8,7 @@ const multer = require('multer');
 
 const { validateSubmission } = require('../lib/validate');
 const { generateReferenceNumber, uploadsDir, saveSubmission, removeUploads } = require('../lib/storage');
+const { notify } = require('../lib/workflow');
 
 const router = express.Router();
 
@@ -122,6 +123,13 @@ router.post('/', (req, res) => {
       console.error(dbErr);
       return res.status(500).json({ error: 'Internal server error' });
     }
+
+    notify(
+      'program-manager',
+      req.referenceNumber,
+      'New Project Concept submitted',
+      `${record.fields.projectTitle} (${req.referenceNumber}) was submitted by ${record.fields.piName} and needs to be assigned to a Scrutiny Officer.`
+    );
 
     res.status(201).json({ referenceNumber: req.referenceNumber, submittedAt: record.submittedAt });
   });

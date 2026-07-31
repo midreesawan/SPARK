@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIGMS Portal (Prototype) | Ignite</title>
+<meta name="description" content="Throwaway prototype of the Research &amp; Innovation Grant Management System (RIGMS), Ignite &ndash; National Technology Fund.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container utility-bar__inner">
+    <span>Ministry of IT &amp; Telecommunication, Government of Pakistan</span>
+    <span class="utility-bar__contact">spark@ignite.org.pk&nbsp;&nbsp;|&nbsp;&nbsp;+92&nbsp;51&nbsp;9207200</span>
+  </div>
+</div>
+
+<header class="site-header" id="top">
+  <div class="container site-header__inner">
+    <a class="brand" href="portal.html" aria-label="Ignite National Technology Fund home">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="brand__logo">
+    </a>
+    <div class="site-header__title">
+      <span class="eyebrow">Prototype</span>
+      <h1>RIGMS Portal</h1>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container hero__inner">
+    <p class="hero__kicker">Research &amp; Innovation Grant Management System</p>
+    <h2>Throwaway prototype &mdash; walk through the Project Concept workflow</h2>
+    <p class="hero__lede">This is a disposable, low-fidelity build used to de-risk the RIGMS SRS before full
+      development. It exercises one real end-to-end slice &mdash; the SPARK Project Concept (PC) stage &mdash;
+      across four roles. Pick a role below to continue.</p>
+  </div>
+</section>
+
+<main class="container dash-shell">
+  <div class="proto-banner">
+    <strong>Prototype scope:</strong> only the SPARK Project Concept (PC) submission &rarr; assignment &rarr;
+    scrutiny decision loop is implemented end-to-end. There is no real login &mdash; each role's dashboard is open
+    to anyone, and the Applicant dashboard identifies "you" by the email typed into the form. See
+    <code>PROTOTYPE_NOTES.md</code> in the repository for the full list of what is and isn't covered, and the
+    risks this prototype surfaced in the SRS.
+  </div>
+
+  <div class="role-grid">
+    <a class="role-card" href="applicant-dashboard.html">
+      <span class="role-card__icon">A</span>
+      <h3>Applicant</h3>
+      <p>Submit a Project Concept and track its status through scrutiny.</p>
+    </a>
+    <a class="role-card" href="program-manager.html">
+      <span class="role-card__icon">PM</span>
+      <h3>Program Manager</h3>
+      <p>See all submitted Project Concepts and assign them to a Scrutiny Officer.</p>
+    </a>
+    <a class="role-card" href="scrutiny.html">
+      <span class="role-card__icon">SO</span>
+      <h3>Scrutiny Officer</h3>
+      <p>Review proposals assigned to you and accept or reject with a reason.</p>
+    </a>
+    <a class="role-card" href="gm-seed.html">
+      <span class="role-card__icon">GM</span>
+      <h3>GM SEED</h3>
+      <p>Bird's-eye view of every proposal across the pre-award pipeline.</p>
+    </a>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="site-footer__logo">
+      <p>Prime Minister&rsquo;s SPARK Program is administered by Ignite &ndash; National Technology Fund, an
+        attached department of the Ministry of IT &amp; Telecommunication, Government of Pakistan.</p>
+    </div>
+    <div class="site-footer__contact">
+      <h3>Contact</h3>
+      <p>spark@ignite.org.pk</p>
+      <p>+92&nbsp;51&nbsp;9207200</p>
+      <p>Ignite House, Sector H-9/4, Islamabad, Pakistan</p>
+    </div>
+  </div>
+  <div class="site-footer__bar">
+    <div class="container">&copy; <span id="year"></span> Ignite &ndash; National Technology Fund. All rights reserved. Prototype build, not for production use.</div>
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrutiny Officer Dashboard (Prototype) | RIGMS</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container utility-bar__inner">
+    <span>Ministry of IT &amp; Telecommunication, Government of Pakistan</span>
+    <span class="utility-bar__contact"><a href="portal.html" style="color:inherit">&larr; RIGMS Portal</a></span>
+  </div>
+</div>
+
+<header class="site-header" id="top">
+  <div class="container site-header__inner">
+    <a class="brand" href="portal.html" aria-label="RIGMS Portal home">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="brand__logo">
+    </a>
+    <div class="site-header__title">
+      <span class="eyebrow">Scrutiny Officer</span>
+      <h1>Assigned Proposals</h1>
+    </div>
+  </div>
+</header>
+
+<main class="container dash-shell">
+  <div class="proto-banner">
+    Prototype scope: no login, so this shows every Project Concept currently assigned to scrutiny, regardless of
+    who it was assigned to. In the full system this list would be scoped to the signed-in officer.
+  </div>
+
+  <div class="identity-bar">
+    <div class="field">
+      <label for="reviewerName">Reviewing as</label>
+      <input type="text" id="reviewerName" placeholder="Your name, e.g. Bilal Ahmed">
+    </div>
+  </div>
+
+  <section class="notif-panel">
+    <h2 class="section-title">Notifications</h2>
+    <ul class="notif-list" id="notifList"><li class="notif-empty">Loading…</li></ul>
+  </section>
+
+  <section>
+    <h2 class="section-title">My Proposals (Project Concept)</h2>
+    <p class="section-subtitle">Click a row to open the full submission and record your Accept/Reject decision.</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Proposal Title</th>
+            <th>Applicant</th>
+            <th>Value (PKR)</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="proposalsBody">
+          <tr class="empty-row"><td colspan="6">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div class="drawer-overlay" id="drawerOverlay" hidden>
+  <div class="drawer">
+    <button type="button" class="drawer__close" id="drawerClose" aria-label="Close">&times;</button>
+    <div id="drawerBody">Loading…</div>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="container site-footer__bar">
+    <div class="container">&copy; <span id="year"></span> Ignite &ndash; National Technology Fund. Prototype build, not for production use.</div>
+  </div>
+</footer>
+
+<script src="assets/js/dashboard-common.js"></script>
+<script>
+(() => {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const REVIEWER_KEY = 'rigms-reviewer-name';
+  const reviewerInput = document.getElementById('reviewerName');
+  reviewerInput.value = localStorage.getItem(REVIEWER_KEY) || '';
+  reviewerInput.addEventListener('change', () => localStorage.setItem(REVIEWER_KEY, reviewerInput.value.trim()));
+
+  const body = document.getElementById('proposalsBody');
+  const overlay = document.getElementById('drawerOverlay');
+  const drawerBody = document.getElementById('drawerBody');
+
+  async function loadProposals() {
+    body.innerHTML = '<tr class="empty-row"><td colspan="6">Loading…</td></tr>';
+    try {
+      const items = await RIGMS.apiGet('/api/submissions?status=' + encodeURIComponent('Assigned to Scrutiny'));
+      if (!items.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="6">No proposals currently assigned to scrutiny.</td></tr>';
+        return;
+      }
+      body.innerHTML = items
+        .map(
+          (s) => `
+        <tr data-ref="${RIGMS.escapeHtml(s.referenceNumber)}" style="cursor:pointer">
+          <td>${RIGMS.escapeHtml(s.referenceNumber)}</td>
+          <td>${RIGMS.escapeHtml(s.projectTitle)}</td>
+          <td>${RIGMS.escapeHtml(s.piName)}</td>
+          <td>${RIGMS.formatCurrency(s.budget)}</td>
+          <td>${RIGMS.escapeHtml(s.assignedScrutinyOfficer || '—')}</td>
+          <td>${RIGMS.statusBadge(s.status)}</td>
+        </tr>`
+        )
+        .join('');
+      body.querySelectorAll('tr[data-ref]').forEach((row) => {
+        row.addEventListener('click', () => openDrawer(row.dataset.ref));
+      });
+    } catch (err) {
+      body.innerHTML = `<tr class="empty-row"><td colspan="6">Could not load proposals: ${RIGMS.escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  function closeDrawer() {
+    overlay.hidden = true;
+    drawerBody.innerHTML = '';
+  }
+
+  async function openDrawer(ref) {
+    overlay.hidden = false;
+    drawerBody.innerHTML = 'Loading…';
+    try {
+      const s = await RIGMS.apiGet(`/api/submissions/${encodeURIComponent(ref)}`);
+      drawerBody.innerHTML = `
+        <h2 style="margin-top:0">${RIGMS.escapeHtml(s.projectTitle)}</h2>
+        <p style="color:var(--grey-700)">${RIGMS.escapeHtml(s.referenceNumber)} &middot; ${RIGMS.statusBadge(s.status)}</p>
+
+        <h3>Applicant &amp; Organization</h3>
+        <dl>
+          <dt>Principal Investigator</dt><dd>${RIGMS.escapeHtml(s.piName)} &mdash; ${RIGMS.escapeHtml(s.piPosition)}, ${RIGMS.escapeHtml(s.piDept)}</dd>
+          <dt>Contact</dt><dd>${RIGMS.escapeHtml(s.piEmail)} &middot; ${RIGMS.escapeHtml(s.piTel)}</dd>
+          <dt>Organization</dt><dd>${RIGMS.escapeHtml(s.orgName)}<br>${RIGMS.escapeHtml(s.orgAddress)}</dd>
+          <dt>Duration / Budget</dt><dd>${RIGMS.escapeHtml(s.duration)} &middot; ${RIGMS.formatCurrency(s.budget)}</dd>
+          <dt>Thematic Area(s)</dt><dd>${RIGMS.escapeHtml(s.thematicAreas)}</dd>
+        </dl>
+
+        <h3>Project Description</h3>
+        <dl>
+          <dt>Targeted Challenge</dt><dd>${RIGMS.escapeHtml(s.targetedChallenge)}</dd>
+          <dt>Review of State of the Art</dt><dd>${RIGMS.escapeHtml(s.stateOfArt)}</dd>
+          <dt>Major Competencies</dt><dd>${RIGMS.escapeHtml(s.competencies)}</dd>
+          <dt>Team's Profile</dt><dd>${RIGMS.escapeHtml(s.teamsProfile)}</dd>
+          <dt>Socioeconomic Impact</dt><dd>${RIGMS.escapeHtml(s.socioeconomicImpact)}</dd>
+        </dl>
+
+        <h3>Uploaded Documents</h3>
+        <dl>
+          <dt>CVs</dt><dd>${s.files.cvFiles?.length ? s.files.cvFiles.map((f) => RIGMS.escapeHtml(f.originalName)).join(', ') : 'None'}</dd>
+          <dt>Head of Org. Signature/Stamp</dt><dd>${s.files.headStamp?.length ? RIGMS.escapeHtml(s.files.headStamp[0].originalName) : 'None'}</dd>
+        </dl>
+
+        ${
+          s.status === 'Assigned to Scrutiny'
+            ? `
+        <h3>Scrutiny Decision</h3>
+        <div id="drawerAlerts"></div>
+        <div class="field">
+          <label>Eligibility Status</label>
+          <div class="pill-select">
+            <label><input type="radio" name="decision" value="Accept"> Accept</label>
+            <label><input type="radio" name="decision" value="Reject"> Reject</label>
+          </div>
+        </div>
+        <div class="field" id="rejectionReasonField" hidden>
+          <label for="rejectionReason">Rejection Reason</label>
+          <select id="rejectionReason">
+            <option value="">Select a reason&hellip;</option>
+            <option>Incomplete information</option>
+            <option>Outside thematic priorities</option>
+            <option>Duplicate submission</option>
+            <option>Ineligible applicant/organization</option>
+            <option>Other (see comments)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="scrutinyComments">Comments</label>
+          <textarea id="scrutinyComments" rows="3"></textarea>
+        </div>
+        <button type="button" class="btn btn--primary" id="submitDecisionBtn">Submit Scrutiny Decision</button>
+        `
+            : `
+        <h3>Scrutiny Decision</h3>
+        ${
+          s.scrutinyReviews?.length
+            ? s.scrutinyReviews
+                .map(
+                  (r) => `<p><strong>${RIGMS.escapeHtml(r.decision)}</strong> by ${RIGMS.escapeHtml(r.reviewer_name)} on ${RIGMS.formatDateTime(r.reviewed_at)}${r.rejection_reason ? ` &mdash; ${RIGMS.escapeHtml(r.rejection_reason)}` : ''}${r.comments ? `<br><em>${RIGMS.escapeHtml(r.comments)}</em>` : ''}</p>`
+                )
+                .join('')
+            : '<p>This proposal has not yet been reviewed.</p>'
+        }`
+        }
+      `;
+
+      const decisionRadios = drawerBody.querySelectorAll('input[name="decision"]');
+      const rejectionField = document.getElementById('rejectionReasonField');
+      decisionRadios.forEach((r) =>
+        r.addEventListener('change', () => {
+          rejectionField.hidden = r.value !== 'Reject' || !r.checked;
+        })
+      );
+
+      const submitBtn = document.getElementById('submitDecisionBtn');
+      if (submitBtn) {
+        submitBtn.addEventListener('click', async () => {
+          const drawerAlerts = document.getElementById('drawerAlerts');
+          drawerAlerts.innerHTML = '';
+          const reviewerName = reviewerInput.value.trim();
+          const decision = drawerBody.querySelector('input[name="decision"]:checked')?.value;
+          const rejectionReason = document.getElementById('rejectionReason')?.value || '';
+          const comments = document.getElementById('scrutinyComments').value.trim();
+
+          if (!reviewerName) {
+            drawerAlerts.innerHTML = '<div class="alert alert--error">Enter your name in "Reviewing as" above first.</div>';
+            return;
+          }
+          if (!decision) {
+            drawerAlerts.innerHTML = '<div class="alert alert--error">Select Accept or Reject.</div>';
+            return;
+          }
+          if (decision === 'Reject' && !rejectionReason) {
+            drawerAlerts.innerHTML = '<div class="alert alert--error">Select a rejection reason.</div>';
+            return;
+          }
+
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Submitting…';
+          try {
+            await RIGMS.apiPost(`/api/submissions/${encodeURIComponent(ref)}/scrutiny`, {
+              reviewerName,
+              decision,
+              rejectionReason,
+              comments,
+            });
+            closeDrawer();
+            loadProposals();
+            RIGMS.loadNotifications('scrutiny-officer', document.getElementById('notifList'));
+          } catch (err) {
+            drawerAlerts.innerHTML = `<div class="alert alert--error">${RIGMS.escapeHtml(err.message)}</div>`;
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Submit Scrutiny Decision';
+          }
+        });
+      }
+    } catch (err) {
+      drawerBody.innerHTML = `<p>Could not load proposal: ${RIGMS.escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeDrawer();
+  });
+
+  loadProposals();
+  RIGMS.loadNotifications('scrutiny-officer', document.getElementById('notifList'));
+})();
+</script>
+</body>
+</html>

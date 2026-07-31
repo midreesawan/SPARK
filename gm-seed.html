@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GM SEED Dashboard (Prototype) | RIGMS</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container utility-bar__inner">
+    <span>Ministry of IT &amp; Telecommunication, Government of Pakistan</span>
+    <span class="utility-bar__contact"><a href="portal.html" style="color:inherit">&larr; RIGMS Portal</a></span>
+  </div>
+</div>
+
+<header class="site-header" id="top">
+  <div class="container site-header__inner">
+    <a class="brand" href="portal.html" aria-label="RIGMS Portal home">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="brand__logo">
+    </a>
+    <div class="site-header__title">
+      <span class="eyebrow">GM SEED</span>
+      <h1>All Programs Overview</h1>
+    </div>
+  </div>
+</header>
+
+<main class="container dash-shell">
+  <div class="proto-banner">
+    Prototype scope: read-only bird's-eye view across the PC stage of SPARK only. Real GM SEED dashboard would
+    also cover ELEVATE, user management, and the FP/PP evaluation stages &mdash; not built here.
+  </div>
+
+  <div class="stat-row" id="statRow"></div>
+
+  <section class="notif-panel">
+    <h2 class="section-title">Notifications</h2>
+    <ul class="notif-list" id="notifList"><li class="notif-empty">Loading…</li></ul>
+  </section>
+
+  <section>
+    <h2 class="section-title">All Project Concepts &mdash; PM SPARK Program</h2>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Proposal Title</th>
+            <th>Applicant</th>
+            <th>Organization</th>
+            <th>Value (PKR)</th>
+            <th>Submitted</th>
+            <th>Assigned To</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="proposalsBody">
+          <tr class="empty-row"><td colspan="8">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__bar">
+    <div class="container">&copy; <span id="year"></span> Ignite &ndash; National Technology Fund. Prototype build, not for production use.</div>
+  </div>
+</footer>
+
+<script src="assets/js/dashboard-common.js"></script>
+<script>
+(() => {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const body = document.getElementById('proposalsBody');
+  const statRow = document.getElementById('statRow');
+
+  function renderStats(items) {
+    const totalBudget = items.reduce((sum, s) => sum + (Number(s.budget) || 0), 0);
+    const counts = { Submitted: 0, 'Assigned to Scrutiny': 0, 'Scrutiny Accepted': 0, 'Scrutiny Rejected': 0 };
+    items.forEach((s) => { counts[s.status] = (counts[s.status] || 0) + 1; });
+    statRow.innerHTML = `
+      <div class="stat-card"><strong>${items.length}</strong><span>Total PCs</span></div>
+      <div class="stat-card"><strong>${RIGMS.formatCurrency(totalBudget)}</strong><span>Total Budget Requested</span></div>
+      <div class="stat-card"><strong>${counts.Submitted}</strong><span>Awaiting assignment</span></div>
+      <div class="stat-card"><strong>${counts['Assigned to Scrutiny']}</strong><span>In scrutiny</span></div>
+      <div class="stat-card"><strong>${counts['Scrutiny Accepted']}</strong><span>Accepted</span></div>
+      <div class="stat-card"><strong>${counts['Scrutiny Rejected']}</strong><span>Rejected</span></div>
+    `;
+  }
+
+  async function loadProposals() {
+    body.innerHTML = '<tr class="empty-row"><td colspan="8">Loading…</td></tr>';
+    try {
+      const items = await RIGMS.apiGet('/api/submissions');
+      renderStats(items);
+      if (!items.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="8">No Project Concepts submitted yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = items
+        .map(
+          (s) => `
+        <tr>
+          <td>${RIGMS.escapeHtml(s.referenceNumber)}</td>
+          <td>${RIGMS.escapeHtml(s.projectTitle)}</td>
+          <td>${RIGMS.escapeHtml(s.piName)}</td>
+          <td>${RIGMS.escapeHtml(s.orgName)}</td>
+          <td>${RIGMS.formatCurrency(s.budget)}</td>
+          <td>${RIGMS.formatDateTime(s.submittedAt)}</td>
+          <td>${RIGMS.escapeHtml(s.assignedScrutinyOfficer || '—')}</td>
+          <td>${RIGMS.statusBadge(s.status)}</td>
+        </tr>`
+        )
+        .join('');
+    } catch (err) {
+      body.innerHTML = `<tr class="empty-row"><td colspan="8">Could not load proposals: ${RIGMS.escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  loadProposals();
+  RIGMS.loadNotifications('gm-seed', document.getElementById('notifList'));
+})();
+</script>
+</body>
+</html>

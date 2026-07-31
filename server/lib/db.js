@@ -51,6 +51,41 @@ db.exec(`
   );
 
   CREATE INDEX IF NOT EXISTS idx_submissions_submitted_at ON submissions (submitted_at);
+
+  CREATE TABLE IF NOT EXISTS scrutiny_reviews (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    submission_id     INTEGER NOT NULL REFERENCES submissions(id),
+    reviewer_name     TEXT NOT NULL,
+    decision          TEXT NOT NULL CHECK (decision IN ('Accept', 'Reject')),
+    rejection_reason  TEXT,
+    comments          TEXT,
+    reviewed_at       TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_scrutiny_reviews_submission ON scrutiny_reviews (submission_id);
+
+  CREATE TABLE IF NOT EXISTS notifications (
+    id                    INTEGER PRIMARY KEY AUTOINCREMENT,
+    audience              TEXT NOT NULL,
+    submission_reference  TEXT,
+    title                 TEXT NOT NULL,
+    message               TEXT NOT NULL,
+    created_at            TEXT NOT NULL,
+    read                  INTEGER NOT NULL DEFAULT 0
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_notifications_audience ON notifications (audience, created_at);
 `);
+
+// better-sqlite3 has no ALTER TABLE ADD COLUMN IF NOT EXISTS, so columns added
+// after the table already existed on disk are migrated in by hand here. Safe
+// to run on every boot: each ALTER only fires if the column is still missing.
+const existingColumns = new Set(db.prepare('PRAGMA table_info(submissions)').all().map((c) => c.name));
+if (!existingColumns.has('status')) {
+  db.exec("ALTER TABLE submissions ADD COLUMN status TEXT NOT NULL DEFAULT 'Submitted'");
+}
+if (!existingColumns.has('assigned_scrutiny_officer')) {
+  db.exec('ALTER TABLE submissions ADD COLUMN assigned_scrutiny_officer TEXT');
+}
 
 module.exports = db;

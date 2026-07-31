@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applicant Dashboard (Prototype) | RIGMS</title>
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="utility-bar">
+  <div class="container utility-bar__inner">
+    <span>Ministry of IT &amp; Telecommunication, Government of Pakistan</span>
+    <span class="utility-bar__contact"><a href="portal.html" style="color:inherit">&larr; RIGMS Portal</a></span>
+  </div>
+</div>
+
+<header class="site-header" id="top">
+  <div class="container site-header__inner">
+    <a class="brand" href="portal.html" aria-label="RIGMS Portal home">
+      <img src="assets/img/ignite-logo.png" alt="Ignite &ndash; National Technology Fund" class="brand__logo">
+    </a>
+    <div class="site-header__title">
+      <span class="eyebrow">Applicant</span>
+      <h1>My Dashboard</h1>
+    </div>
+  </div>
+</header>
+
+<main class="container dash-shell">
+  <div class="proto-banner">
+    This prototype has no real login. Type the email you used on the Project Concept form below to pull up "your"
+    proposals &mdash; anyone who knows that email can see them here, which is why real RIGMS needs proper
+    authentication (see PROTOTYPE_NOTES.md).
+  </div>
+
+  <div class="identity-bar">
+    <div class="field">
+      <label for="identityEmail">Your email</label>
+      <input type="email" id="identityEmail" placeholder="you@organization.edu.pk">
+    </div>
+    <button type="button" class="btn btn--primary" id="continueBtn">View my proposals</button>
+    <a href="index.html" class="btn btn--outline">+ Submit a Proposal</a>
+  </div>
+
+  <section>
+    <h2 class="section-title">My Proposals</h2>
+    <p class="section-subtitle">The SRS applicant dashboard story lists status as just Submitted / In Process /
+      Rejected; this prototype found that too coarse to explain what's actually happening, so it shows the
+      finer-grained workflow status instead. See PROTOTYPE_NOTES.md for that finding.</p>
+    <div class="data-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Proposal Title</th>
+            <th>Value (PKR)</th>
+            <th>Submitted</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="proposalsBody">
+          <tr class="empty-row"><td colspan="5">Enter your email above to see your proposals.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="notif-panel">
+    <h2 class="section-title">Notifications</h2>
+    <p class="section-subtitle">Prototype simplification: notifications are shown for all applicants, not scoped
+      to your email &mdash; in the full system each notification would be tied to a specific user account.</p>
+    <ul class="notif-list" id="notifList">
+      <li class="notif-empty">Loading…</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__bar">
+    <div class="container">&copy; <span id="year"></span> Ignite &ndash; National Technology Fund. Prototype build, not for production use.</div>
+  </div>
+</footer>
+
+<script src="assets/js/dashboard-common.js"></script>
+<script>
+(() => {
+  'use strict';
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const IDENTITY_KEY = 'rigms-applicant-email';
+  const emailInput = document.getElementById('identityEmail');
+  const body = document.getElementById('proposalsBody');
+
+  async function loadProposals(email) {
+    body.innerHTML = '<tr class="empty-row"><td colspan="5">Loading…</td></tr>';
+    try {
+      const items = await RIGMS.apiGet(`/api/submissions?piEmail=${encodeURIComponent(email)}`);
+      if (!items.length) {
+        body.innerHTML = '<tr class="empty-row"><td colspan="5">No proposals found for this email yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = items
+        .map(
+          (s) => `
+        <tr title="Internal status: ${RIGMS.escapeHtml(s.status)}">
+          <td>${RIGMS.escapeHtml(s.referenceNumber)}</td>
+          <td>${RIGMS.escapeHtml(s.projectTitle)}</td>
+          <td>${RIGMS.formatCurrency(s.budget)}</td>
+          <td>${RIGMS.formatDateTime(s.submittedAt)}</td>
+          <td>${RIGMS.statusBadge(s.status)}</td>
+        </tr>`
+        )
+        .join('');
+    } catch (err) {
+      body.innerHTML = `<tr class="empty-row"><td colspan="5">Could not load proposals: ${RIGMS.escapeHtml(err.message)}</td></tr>`;
+    }
+  }
+
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    const email = emailInput.value.trim();
+    if (!email) return;
+    localStorage.setItem(IDENTITY_KEY, email);
+    loadProposals(email);
+  });
+
+  emailInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.getElementById('continueBtn').click();
+  });
+
+  const savedEmail = localStorage.getItem(IDENTITY_KEY);
+  if (savedEmail) {
+    emailInput.value = savedEmail;
+    loadProposals(savedEmail);
+  }
+
+  RIGMS.loadNotifications('applicant', document.getElementById('notifList'));
+})();
+</script>
+</body>
+</html>
